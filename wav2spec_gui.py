@@ -35,12 +35,36 @@ PREVIEW_MAX = (2400, 1600)   # size of the cached preview image
 
 
 # ---------------------------------------------------------------- processing
+def _identify_non_wav(raw):
+    """Explain what a file with a .wav name really is, when it isn't a WAV."""
+    head = raw[:16]
+    if b"PA30" in head[:8] or b"PA19" in head[:8]:
+        return ("This is not audio: it is a Windows update patch (delta-compressed "
+                "file) that only has a .wav name. These come from C:\\Windows\\WinSxS "
+                "or C:\\Windows\\servicing folders, and can't be played or converted "
+                "on their own.\n\nLook for a normal copy of the same file elsewhere "
+                "under C:\\Windows, for example in C:\\Windows\\SystemApps or "
+                "C:\\Windows\\Media.")
+    known = [(b"ID3", "an MP3"), (b"\xff\xfb", "an MP3"), (b"\xff\xf3", "an MP3"),
+             (b"\xff\xf2", "an MP3"), (b"fLaC", "a FLAC"), (b"OggS", "an Ogg/Opus"),
+             (b"FORM", "an AIFF")]
+    for sig, name in known:
+        if head.startswith(sig):
+            return (f"This is {name} file with a .wav name, not a real WAV. "
+                    "Convert it to WAV first, for example in Audacity "
+                    "(File > Export > Export as WAV).")
+    if head[4:8] == b"ftyp":
+        return ("This is an M4A/MP4 file with a .wav name, not a real WAV. "
+                "Convert it to WAV first, for example in Audacity.")
+    return "Not a WAV file (missing RIFF/WAVE header)."
+
+
 def load_wav(path):
     """Read a PCM (8/16/24/32-bit) or float (32/64-bit) WAV, mixed to mono."""
     with open(path, "rb") as fh:
         raw = fh.read()
-    if raw[:4] != b"RIFF" or raw[8:12] != b"WAVE":
-        raise ValueError("Not a WAV file (missing RIFF/WAVE header).")
+    if raw[:4] not in (b"RIFF", b"RF64", b"BW64") or raw[8:12] != b"WAVE":
+        raise ValueError(_identify_non_wav(raw))
     fmt = data = None
     pos = 12
     while pos + 8 <= len(raw):

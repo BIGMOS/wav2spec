@@ -122,7 +122,9 @@ On Windows you can also double-click `wav2spec_gui.py`. If a library is missing,
 | "Missing library" pop-up, or `ModuleNotFoundError` | Run `python -m pip install -r requirements.txt` in the app's folder. |
 | `No module named 'tkinter'` | Linux: `sudo apt install python3-tk`. macOS with Homebrew: `brew install python-tk`. Windows: run the Python installer again and make sure **tcl/tk and IDLE** is ticked. |
 | "Unsupported WAV encoding" | The file uses a compressed format inside the WAV, such as ADPCM. Convert it to a normal PCM WAV first, for example in Audacity: **File → Export → Export as WAV**. MP3 and FLAC files need converting the same way. |
-| "Audio is shorter than the FFT size" | The clip is very short. Choose a smaller FFT size. |
+| "This is not audio: it is a Windows update patch" | Files with a .wav name inside `C:\Windows\WinSxS` or `C:\Windows\servicing` folders (often in a folder named `n`, `f` or `r`) are update patches, not sound. Use a normal copy of the same file from elsewhere under `C:\Windows`, such as `C:\Windows\SystemApps` or `C:\Windows\Media`. |
+| "This is an MP3 / FLAC / … file with a .wav name" | The file was renamed but not converted. Convert it to WAV first, for example in Audacity. |
+| "Audio is shorter than the FFT size", or the image is just a few blurry columns | The clip is very short (system sounds are often under half a second). Choose a smaller FFT size, such as 256 or 512. |
 | "too big" or "too much to hold in memory" | Lower the overlap, choose a smaller output size or fewer pixels per cell, or narrow the frequency range. In *Pixels per FFT cell* mode a long recording makes a very wide image. Use *Exact image size* for long files. |
 | "No frequencies in that min/max range" | *Min freq* is higher than *Max freq*, or above half the sample rate. |
 
